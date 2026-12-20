@@ -26,7 +26,7 @@ jobs:
   # ==========================================================================
   fmt:
     name: Format
-    runs-on: smol
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
@@ -38,7 +38,7 @@ jobs:
 
   secrets-guards:
     name: Secrets invariants
-    runs-on: smol
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Check secrets guardrails
@@ -46,7 +46,7 @@ jobs:
 
   libkrun-provenance:
     name: libkrun freshness
-    runs-on: smol
+    runs-on: ubuntu-latest
     steps:
       # LFS on: check-krun-exports.sh reads the actual bundled lib binaries.
       # (check-libkrun-provenance.sh itself only needs the pinned gitlinks.)
@@ -77,7 +77,7 @@ jobs:
 
   audit:
     name: Cargo Audit
-    runs-on: smol
+    runs-on: ubuntu-latest
     # Scans Cargo.lock for RustSec advisories — no engine/libkrun needed. No
     # ignore list: an advisory is fixed by upgrading past it.
     steps:
@@ -92,7 +92,7 @@ jobs:
   macos:
     name: macOS (arm64)
     # Our own Mac mini: it keeps target/ between runs, so a build only recompiles what changed
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -200,10 +200,10 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: smol
+            runner: ubuntu-latest
             target: x86_64-unknown-linux-gnu
           - arch: aarch64
-            runner: smol-arm64
+            runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
 
     steps:
@@ -333,7 +333,7 @@ jobs:
   # cannot slip back in unnoticed.
   linux-musl:
     name: Linux musl (Alpine)
-    runs-on: smol
+    runs-on: ubuntu-latest
     container: alpine:3.20
     steps:
       - name: Install build dependencies
@@ -347,7 +347,7 @@ jobs:
 
   windows:
     name: Windows (x86_64, cross)
-    runs-on: smol
+    runs-on: ubuntu-latest
     env:
       CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc
     steps:
@@ -435,7 +435,7 @@ jobs:
   # ==========================================================================
   agent:
     name: Agent (Linux musl)
-    runs-on: smol
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
@@ -500,7 +500,7 @@ jobs:
   # ==========================================================================
   smol-compat:
     name: smol CLI compatibility
-    runs-on: smol
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
@@ -573,7 +573,7 @@ jobs:
   ci-success:
     name: CI Success
     needs: [fmt, macos, linux, linux-musl, windows, agent, smol-compat]
-    runs-on: smol
+    runs-on: ubuntu-latest
     if: always()
     steps:
       - name: Check all jobs passed
